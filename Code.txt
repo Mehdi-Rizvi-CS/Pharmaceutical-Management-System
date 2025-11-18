@@ -1,0 +1,385 @@
+-------------------Main Class--------------------
+  import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        MedicineDAO medicineDAO = new MedicineDAOImpl();
+        PharmacyService pharmacyService = new PharmacyService(medicineDAO);
+
+        Scanner scanner = new Scanner(System.in);
+        String input;
+
+        do {
+            System.out.println("\n>>>-----------Pharmacy Management System----------<<<");
+            System.out.println("1. Add Medicine");
+            System.out.println("2. View All Medicines");
+            System.out.println("3. Search Medicine");
+            System.out.println("4. Purchase Medicine");
+            System.out.println("5. Delete medicine");
+            System.out.println("6. Print total bill");
+            System.out.println("7. Exit");
+            System.out.print("Enter your choice: ");
+            input = scanner.nextLine();
+            if (input.equals("7")) {
+                System.out.println("Exiting the system.");
+                break;
+            }
+            switch (input) {
+                case "1":
+                    try {
+                        System.out.print("Enter Medicine ID: ");
+                        int id = Integer.parseInt(scanner.nextLine());
+
+                        System.out.print("Enter Medicine Name: ");
+                        String name = scanner.nextLine();
+
+                        System.out.print("Enter Manufacturer: ");
+                        String manufacturer = scanner.nextLine();
+
+                        System.out.print("Enter Price: ");
+                        double price = Double.parseDouble(scanner.nextLine());
+
+                        System.out.print("Enter Quantity: ");
+                        int quantity = Integer.parseInt(scanner.nextLine());
+
+                        Medicine medicine = new Medicine(id, name, manufacturer, price, quantity);
+                        pharmacyService.addMedicine(medicine);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid input. Please enter numeric values where required.");
+                    }
+                    break;
+
+                case "2":
+                    pharmacyService.displayAllMedicines();
+                    break;
+
+                case "3":
+                    System.out.print("Enter Medicine Name to Search: ");
+                    String searchName = scanner.nextLine();
+                    pharmacyService.searchMedicine(searchName);
+                    break;
+
+                case "4":
+                    try {
+                        System.out.print("Enter Medicine ID to Purchase: ");
+                        int purchaseId = Integer.parseInt(scanner.nextLine());
+
+                        System.out.print("Enter Quantity: ");
+                        int purchaseQuantity = Integer.parseInt(scanner.nextLine());
+
+                        pharmacyService.purchaseMedicine(purchaseId, purchaseQuantity);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid input. Please enter numeric values where required.");
+                    }
+                    break;
+                case "5":
+                    System.out.print("Enter Medicine Name to Delete: ");
+                    String deleteName = scanner.nextLine();
+                    pharmacyService.deleteMedicine(deleteName);
+                    break;
+                case "6":
+                    pharmacyService.printTotalBill();
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+
+        } while (true);
+    }
+}
+----------------------- Link List Class--------------
+ //using node class and medicine class as data holders and utilizing
+//linked list functions for the programme
+
+public class LinkedList {
+    private Node head;
+
+    // Constructor
+    public LinkedList() {
+        head = null;
+    }
+
+    // Add medicine to the linked list
+    public void add(Medicine medicine) {
+        Node newNode = new Node(medicine);
+        if (head == null) {
+            head = newNode;
+        } else {
+            Node temp = head;
+            while (temp.next != null) {
+                temp = temp.next;
+            }
+            temp.next = newNode;
+        }
+    }
+
+    // Get medicine by ID
+    public Medicine getById(int id) {
+        Node temp = head;
+        while (temp != null) {
+            if (temp.medicine.getId() == id) {
+                return temp.medicine;
+            }
+            temp = temp.next;
+        }
+        return null;
+    }
+
+    // Search for medicines by name
+    public LinkedList searchByName(String name) {
+        LinkedList result = new LinkedList();
+        Node temp = head;
+        while (temp != null) {
+            if (temp.medicine.getName().toLowerCase().contains(name.toLowerCase())) {
+                result.add(temp.medicine);
+            }
+            temp = temp.next;
+        }
+        return result;
+    }
+
+    // Update medicine stock by ID
+    public void updateStock(int id, int quantity) {
+        Medicine medicine = getById(id);
+        if (medicine != null) {
+            medicine.setQuantity(quantity);
+        }
+    }
+
+    // Delete medicine by name
+    public boolean deleteByName(String name) {
+        Node temp = head, prev = null;
+        while (temp != null) {
+            if (temp.medicine.getName().equalsIgnoreCase(name)) {
+                if (prev == null) {
+                    head = temp.next;
+                } else {
+                    prev.next = temp.next;
+                }
+                return true;
+            }
+            prev = temp;
+            temp = temp.next;
+        }
+        return false;
+    }
+
+    // Convert LinkedList to array
+    public Medicine[] getMedicines() {
+        int size = getSize();
+        Medicine[] medicinesArray = new Medicine[size];
+        Node temp = head;
+        int index = 0;
+        while (temp != null) {
+            medicinesArray[index++] = temp.medicine;
+            temp = temp.next;
+        }
+        return medicinesArray;
+    }
+
+    // Get the size of the list
+    int getSize() {
+        int size = 0;
+        Node temp = head;
+        while (temp != null) {
+            size++;
+            temp = temp.next;
+        }
+        return size;
+    }
+    public LinkedList getAllMedicines() {
+        return this; // Return the current LinkedList instance
+    }
+
+}
+----------------------- Medicine Class---------------
+ //medicine class to create data types for the node class of the linked list
+//so each node can hold different types of d
+
+public class Medicine {
+    private int id;
+    private String name;
+    private String manufacturer;
+    private double price;
+    private int quantity;
+
+    // Constructor
+    public Medicine(int id, String name, String manufacturer, double price, int quantity) {
+        this.id = id;
+        this.name = name;
+        this.manufacturer = manufacturer;
+        this.price = price;
+        this.quantity = quantity;
+    }
+
+    // Getters and Setters
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getManufacturer() {
+        return manufacturer;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
+    @Override
+    public String toString() {
+        return "ID: " + id + ", Name: " + name + ", Manufacturer: " + manufacturer +
+                ", Price: $" + price + ", Quantity: " + quantity;
+    }
+}
+------------------------ Node Class----------------
+  class Node {
+    Medicine medicine;
+    Node next;
+
+    // Constructor
+    public Node(Medicine medicine) {
+        this.medicine = medicine;
+        this.next = null;
+    }
+
+}
+--------------------- Pharmacy Service Class-------------
+//calling MedicideDAO class methods to call all functions and backend of the functions
+class PharmacyService {
+    private MedicineDAO medicineDAO;
+    private double totalBill; // Added to track purchases
+
+    public PharmacyService(MedicineDAO medicineDAO) {
+        this.medicineDAO = medicineDAO;
+        this.totalBill = 0.0;
+    }
+
+    // Method to add medicine
+    public void addMedicine(Medicine medicine) {
+        medicineDAO.addMedicine(medicine);
+        System.out.println("Medicine added successfully.");
+    }
+
+    // Display all medicines
+    public void displayAllMedicines() {
+        LinkedList medicines = medicineDAO.getAllMedicines();
+        if (medicines == null || medicines.getSize() == 0) {
+            System.out.println("No medicines available.");
+            return;
+        }
+        Medicine[] medicinesArray = medicines.getMedicines();
+        //using for each loop to print the data according to function
+        for (Medicine medicine : medicinesArray) {
+            System.out.println(medicine);
+        }
+    }
+
+
+    // Search for a medicine by name
+    public void searchMedicine(String name) {
+        LinkedList result = medicineDAO.searchMedicineByName(name);
+        Medicine[] medicinesArray = result.getMedicines();
+        if (medicinesArray.length == 0) {
+            System.out.println("No medicines found.");
+        } else {
+            //using for each loop to print the data according to function
+            for (Medicine medicine : medicinesArray) {
+                System.out.println(medicine);
+            }
+        }
+    }
+
+    // Purchase medicine
+    public void purchaseMedicine(int id, int quantity) {
+        Medicine medicine = medicineDAO.getMedicineById(id);
+       if(quantity==0){
+           System.out.println("Enter the quantity of medicine.");
+           return;
+       }
+        if (medicine != null && medicine.getQuantity() >= quantity) {
+            double totalCost = medicine.getPrice() * quantity;
+            totalBill += totalCost; // Track total bill
+            medicine.setQuantity(medicine.getQuantity() - quantity);
+            System.out.println("Purchase successful! Total cost: $" + totalCost);
+        } else {
+            System.out.println("Medicine not available or insufficient stock.");
+        }
+    }
+
+    // Print total bill
+    public void printTotalBill() {
+        System.out.println("Total bill for all purchases: $" + totalBill);
+    }
+
+    // Delete medicine
+    public void deleteMedicine(String name) {
+        boolean deleted = medicineDAO.deleteMedicineByName(name);
+        if (deleted) {
+            System.out.println("Medicine deleted successfully.");
+        } else {
+            System.out.println("Medicine not found.");
+        }
+    }
+    public LinkedList getAllMedicines() {
+        return this.getAllMedicines(); // Return the existing list
+    }
+}
+------------------   Medicine Dao Class ----------
+ public interface MedicineDAO {
+    void addMedicine(Medicine medicine);
+    Medicine getMedicineById(int id);
+    LinkedList searchMedicineByName(String name);
+    void updateMedicineStock(int id, int quantity);
+    LinkedList getAllMedicines();
+    boolean deleteMedicineByName(String name); // Added method for deletion
+}
+---------------- Medicine Dao Impliment class----
+------------
+//implementing medicineDAO interface to call abstract functions
+//using linked list class to call all the functions to programme them and make them runnable
+public class MedicineDAOImpl implements MedicineDAO {
+    //making a linked list to call the class and use its functions to completely use the functions of the class
+    private LinkedList medicines = new LinkedList();
+
+    @Override
+    public void addMedicine(Medicine medicine) {
+        medicines.add(medicine);
+    }
+
+    @Override
+    public Medicine getMedicineById(int id) {
+        return medicines.getById(id);
+    }
+
+    @Override
+    public LinkedList searchMedicineByName(String name) {
+        return medicines.searchByName(name);
+    }
+
+    @Override
+    public void updateMedicineStock(int id, int quantity) {
+        medicines.updateStock(id, quantity);
+    }
+
+    @Override
+    public LinkedList getAllMedicines() {
+        return medicines.getAllMedicines(); // Retrieve and return the LinkedList instance
+    }
+    @Override
+    public boolean deleteMedicineByName(String name) {
+        return medicines.deleteByName(name);
+    }
+}
+----------------------------------Code Ends Here-----------------
